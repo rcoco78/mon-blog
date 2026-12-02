@@ -4,6 +4,7 @@
 
 import { getCaseStudyBySlug } from '../../lib/case-studies-blob'
 import { sectorToSlug } from '../../lib/case-studies-helpers'
+import { isWithdrawnCaseStudy } from '../../lib/withdrawn-content'
 
 export default function CaseStudyRedirect() {
   return null
@@ -27,6 +28,10 @@ export async function getServerSideProps({ params }) {
   }
 
   if (!slug) return { redirect: { destination: '/cas-usage', permanent: true } }
+
+  if (isWithdrawnCaseStudy(slug)) {
+    return { notFound: true }
+  }
 
   const caseStudy = await getCaseStudyBySlug(slug)
   

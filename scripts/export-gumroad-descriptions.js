@@ -11,6 +11,7 @@
 const path = require('path')
 const fs = require('fs').promises
 const { buildGumroadDescription } = require('../lib/marketplace-gumroad-sync')
+const { withoutWithdrawnDatabases } = require('../lib/withdrawn-content')
 
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') })
 require('dotenv').config({ path: path.join(__dirname, '..', '.env.local'), override: true })
@@ -44,7 +45,7 @@ async function main() {
 
   await fs.mkdir(OUTPUT_DIR, { recursive: true })
 
-  const databases = await loadDatabases()
+  const databases = withoutWithdrawnDatabases(await loadDatabases())
   console.log(`Bases à exporter : ${databases.length}\n`)
 
   const summary = []

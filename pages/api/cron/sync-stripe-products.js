@@ -10,6 +10,10 @@
 
 import Stripe from 'stripe'
 import { list, put } from '@vercel/blob'
+import {
+  withoutWithdrawnDatabases,
+  withoutWithdrawnPriceIds,
+} from '../../../lib/withdrawn-content'
 
 const BLOB_MARKETPLACE = 'marketplace-databases.json'
 const BLOB_STRIPE_IDS = 'stripe-price-ids.json'
@@ -59,7 +63,9 @@ export default async function handler(req, res) {
     }
     const resDb = await fetch(blobDb.url, { cache: 'no-store' })
     const dataDb = await resDb.json()
-    const databases = dataDb.databases ?? (Array.isArray(dataDb) ? dataDb : [])
+    const databases = withoutWithdrawnDatabases(
+      dataDb.databases ?? (Array.isArray(dataDb) ? dataDb : [])
+    )
 
     const paid = databases.filter((d) => d.isPaid && d.price != null)
     console.log(`   Bases payantes : ${paid.length}`)
@@ -71,7 +77,7 @@ export default async function handler(req, res) {
     if (blobMap) {
       const resMap = await fetch(blobMap.url, { cache: 'no-store' })
       if (resMap.ok) {
-        mapping = await resMap.json()
+        mapping = withoutWithdrawnPriceIds(await resMap.json())
       }
     }
 

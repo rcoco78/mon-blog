@@ -20,6 +20,7 @@ require('dotenv').config({ path: path.join(projectRoot, '.env') })
 require('dotenv').config({ path: path.join(projectRoot, '.env.local'), override: true })
 const fs = require('fs').promises
 const { createOrUpdateGumroadProduct } = require('../lib/marketplace-gumroad-sync')
+const { withoutWithdrawnDatabases } = require('../lib/withdrawn-content')
 
 const args = process.argv.slice(2)
 const isDryRun = args.includes('--dry-run')
@@ -90,7 +91,7 @@ async function run() {
   if (slugFilter) log(`   Filtre slug : ${slugFilter}`, 'yellow')
   console.log('')
 
-  let databases = await loadDatabases()
+  let databases = withoutWithdrawnDatabases(await loadDatabases())
   if (slugFilter) {
     databases = databases.filter((d) => d.slug === slugFilter)
     if (databases.length === 0) {

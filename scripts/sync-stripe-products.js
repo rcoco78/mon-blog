@@ -19,6 +19,11 @@ require('dotenv').config()
 require('dotenv').config({ path: path.join(__dirname, '..', '.env.local') })
 const Stripe = require('stripe')
 const fs = require('fs').promises
+const {
+  isWithdrawnMarketplace,
+  withoutWithdrawnDatabases,
+  withoutWithdrawnPriceIds,
+} = require('../lib/withdrawn-content')
 
 const args = process.argv.slice(2)
 const isDryRun = args.includes('--dry-run')
@@ -107,11 +112,11 @@ async function run() {
   if (isDryRun) log('   Mode dry-run (aucune modification)', 'yellow')
   console.log('')
 
-  const databases = await loadDatabases()
+  const databases = withoutWithdrawnDatabases(await loadDatabases())
   const paid = databases.filter((d) => d.isPaid && d.price != null)
   log(`Bases payantes à synchroniser : ${paid.length}`, 'cyan')
 
-  const mapping = await getExistingMapping()
+  const mapping = withoutWithdrawnPriceIds(await getExistingMapping())
   const updated = { ...mapping }
 
   for (const db of paid) {

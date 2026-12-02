@@ -1554,6 +1554,11 @@ export async function getStaticProps({ params }) {
     return { notFound: true }
   }
 
+  const { isWithdrawnCaseStudy } = await import('../../../lib/withdrawn-content')
+  if (isWithdrawnCaseStudy(params.slug)) {
+    return { notFound: true }
+  }
+
   // Redirections GSC : clusters en doublon → page canonique
   const gscRedirect = getCaseStudyRedirect(params.slug)
   if (gscRedirect) {
