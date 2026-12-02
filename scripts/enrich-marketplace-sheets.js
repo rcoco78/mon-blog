@@ -21,6 +21,10 @@ const { google } = require('googleapis')
 const fs = require('fs').promises
 const path = require('path')
 const OpenAI = require('openai')
+const {
+  isWithdrawnMarketplace,
+  withoutWithdrawnDatabases,
+} = require('../lib/withdrawn-content')
 
 const SERVICE_ACCOUNT_PATH = path.join(__dirname, '..', 'service-account-key.json')
 const DATABASES_FILE = path.join(__dirname, '..', 'data', 'marketplace-databases.json')
@@ -322,7 +326,7 @@ RÈGLES STRICTES :
 4. Exemples de BONS titres (courts et précis) :
    - "Agences immobilières et notaires France" (au lieu de "Agences immobilières et notaires en France")
    - "Contacts agences immobilières France" (au lieu de "Contacts d'agences immobilières et notaires en France")
-   - "Produits Staycation Londres" (au lieu de "Produits e-commerce Staycation avec prix et expériences")
+   - "Produits e-commerce Ichard" (au lieu de "Produits e-commerce Ichard.fr avec prix")
    - "Contacts acheteurs vin Wine Paris 2025" (au lieu de "Contacts acheteurs et importateurs vin Wine Paris 2025")
    - "Exposants Millésime Bio Europe" (au lieu de "Contacts B2B Millésime Bio Exposants Européens")
    - "Agences immobilières et syndics France" (au lieu de "Agences immobilières France - Syndic de copropriété")
@@ -331,7 +335,7 @@ RÈGLES STRICTES :
 5. Exemples de MAUVAIS titres (trop longs, trop détaillés) :
    - ❌ "Agences immobilières et notaires en France" (trop long)
    - ❌ "Contacts d'agences immobilières et notaires en France" (trop long, "d'" inutile)
-   - ❌ "Produits e-commerce Staycation avec prix et expériences" (trop de détails)
+   - ❌ "Produits e-commerce Ichard.fr avec prix et expériences" (trop de détails)
    - ❌ "Contacts B2B Millésime Bio Exposants Européens" (trop de mots)
 6. RÈGLES DE CONCISION :
    - Évite les articles superflus ("d'", "de", "des", "du" sauf si nécessaire pour la compréhension)
@@ -1015,11 +1019,11 @@ async function loadDatabases() {
         if (response.ok) {
           const data = await response.json()
           if (data.databases && Array.isArray(data.databases)) {
-            return data.databases
+            return withoutWithdrawnDatabases(data.databases)
           }
           // Format ancien (tableau direct)
           if (Array.isArray(data)) {
-            return data
+            return withoutWithdrawnDatabases(data)
           }
         }
       }
@@ -1035,11 +1039,11 @@ async function loadDatabases() {
       const parsed = JSON.parse(data)
       // Si c'est un objet avec databases, retourner databases
       if (parsed.databases && Array.isArray(parsed.databases)) {
-        return parsed.databases
+        return withoutWithdrawnDatabases(parsed.databases)
       }
       // Si c'est un tableau directement
       if (Array.isArray(parsed)) {
-        return parsed
+        return withoutWithdrawnDatabases(parsed)
       }
       return []
     }
@@ -1144,6 +1148,11 @@ async function main() {
     const sheetsToEnrich = []
     
     for (const sheet of sheetsToProcess) {
+      if (isWithdrawnMarketplace({ sheetId: sheet.id, name: sheet.name })) {
+        console.log(yellow(`  🚫 Retiré: ${sheet.name} (contenu retiré du catalogue)`))
+        continue
+      }
+
       const existingDb = databases.find(db => db.sheetId === sheet.id)
       
       if (!existingDb) {
@@ -1250,6 +1259,11 @@ async function main() {
     
     // Utiliser le slug SEO-optimisé généré par GPT (ou fallback automatique)
     const slug = enrichment.slug || generateSlug(cleanName, enrichment.category)
+
+    if (isWithdrawnMarketplace({ slug, sheetId: sheet.id, name: cleanName })) {
+      console.log(yellow(`  🚫 Ignoré: ${cleanName} (contenu retiré du catalogue)`))
+      continue
+    }
     
     // Vérifier si existe déjà
     const existingIndex = databases.findIndex(db => db.sheetId === sheet.id)

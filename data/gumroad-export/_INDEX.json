@@ -108,12 +108,6 @@
     "priceUsdCents": 21492
   },
   {
-    "slug": "produits-ecommerce-staycation-prix-experiences",
-    "name": "Base de données - Produits e-commerce Staycation avec prix et expériences",
-    "priceUsd": "160.92",
-    "priceUsdCents": 16092
-  },
-  {
     "slug": "contacts-agences-immobilieres-notaires-france-base-donnees",
     "name": "Base de données - Contacts d'agences immobilières et notaires en France",
     "priceUsd": "268.92",

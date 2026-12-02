@@ -753,6 +753,11 @@ export async function getServerSideProps({ params }) {
     return { notFound: true }
   }
 
+  const { isWithdrawnMarketplace } = await import('../../../lib/withdrawn-content')
+  if (isWithdrawnMarketplace({ slug: params.slug })) {
+    return { notFound: true }
+  }
+
   const database = await getDatabaseBySlug(params.slug)
 
   if (!database) {

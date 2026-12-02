@@ -87,6 +87,11 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Tool ID is required' })
   }
 
+  const { isWithdrawnMarketplace } = await import('../../../lib/withdrawn-content')
+  if (isWithdrawnMarketplace({ slug: toolId })) {
+    return res.status(410).json({ error: 'Product withdrawn' })
+  }
+
   // Déterminer le type de paiement
   const isSubscription = subscriptionType === 'annual'
 

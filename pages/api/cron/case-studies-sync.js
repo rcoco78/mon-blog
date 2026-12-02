@@ -4,6 +4,7 @@
 
 import { putCaseStudiesSplit } from '../../../lib/case-studies-blob-write'
 import { caseStudies } from '../../../lib/case-studies'
+import { withoutWithdrawnCaseStudies } from '../../../lib/withdrawn-content'
 
 async function fetchAndSaveCaseStudies() {
   // Charger les données personnalisées
@@ -20,7 +21,7 @@ async function fetchAndSaveCaseStudies() {
 
   // Fusionner les données de base avec les données personnalisées
   let personalizedInData = 0
-  const caseStudiesFromFile = caseStudies.map((cs) => {
+  const caseStudiesFromFile = withoutWithdrawnCaseStudies(caseStudies).map((cs) => {
     const baseData = {
       slug: cs.slug,
       sector: cs.sector,

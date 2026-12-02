@@ -10,6 +10,7 @@
  */
 
 import { list, put } from '@vercel/blob'
+import { isWithdrawnMarketplace, withoutWithdrawnDatabases } from '../../../lib/withdrawn-content'
 
 const BLOB_MARKETPLACE = 'marketplace-databases.json'
 const BLOB_GUMROAD_IDS = 'gumroad-product-ids.json'
@@ -57,7 +58,9 @@ export default async function handler(req, res) {
     }
     const resDb = await fetch(blobDb.url, { cache: 'no-store' })
     const dataDb = await resDb.json()
-    const databases = dataDb.databases ?? (Array.isArray(dataDb) ? dataDb : [])
+    const databases = withoutWithdrawnDatabases(
+      dataDb.databases ?? (Array.isArray(dataDb) ? dataDb : [])
+    )
 
     console.log(`   Bases à synchroniser : ${databases.length}`)
 
@@ -73,6 +76,11 @@ export default async function handler(req, res) {
     }
 
     const updated = { ...mapping }
+    for (const slug of Object.keys(updated)) {
+      if (isWithdrawnMarketplace({ slug, name: updated[slug]?.name })) {
+        delete updated[slug]
+      }
+    }
 
     for (let i = 0; i < databases.length; i++) {
       const db = databases[i]

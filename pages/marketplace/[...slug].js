@@ -4,6 +4,7 @@
 
 import { getDatabaseBySlug } from '../../lib/marketplace-databases'
 import { categoryToSlug } from '../../lib/marketplace-helpers'
+import { isWithdrawnMarketplace } from '../../lib/withdrawn-content'
 
 export default function MarketplaceRedirect() {
   // Cette page ne devrait jamais être rendue car la redirection se fait côté serveur
@@ -44,6 +45,10 @@ export async function getServerSideProps({ params }) {
         permanent: true
       }
     }
+  }
+
+  if (isWithdrawnMarketplace({ slug })) {
+    return { notFound: true }
   }
 
   const database = await getDatabaseBySlug(slug)
