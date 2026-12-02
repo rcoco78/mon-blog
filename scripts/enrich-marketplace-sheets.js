@@ -999,6 +999,12 @@ function generateSlug(name, category = null) {
   return slug
 }
 
+function fromStoredDatabases(list) {
+  const source = Array.isArray(list) ? list : []
+  const databases = withoutWithdrawnDatabases(source)
+  return { databases, purgedCount: source.length - databases.length }
+}
+
 // Charger les bases de données existantes
 async function loadDatabases() {
   // Sur Vercel, charger depuis Blob Storage en priorité
@@ -1019,11 +1025,11 @@ async function loadDatabases() {
         if (response.ok) {
           const data = await response.json()
           if (data.databases && Array.isArray(data.databases)) {
-            return withoutWithdrawnDatabases(data.databases)
+            return fromStoredDatabases(data.databases)
           }
           // Format ancien (tableau direct)
           if (Array.isArray(data)) {
-            return withoutWithdrawnDatabases(data)
+            return fromStoredDatabases(data)
           }
         }
       }
@@ -1039,18 +1045,18 @@ async function loadDatabases() {
       const parsed = JSON.parse(data)
       // Si c'est un objet avec databases, retourner databases
       if (parsed.databases && Array.isArray(parsed.databases)) {
-        return withoutWithdrawnDatabases(parsed.databases)
+        return fromStoredDatabases(parsed.databases)
       }
       // Si c'est un tableau directement
       if (Array.isArray(parsed)) {
-        return withoutWithdrawnDatabases(parsed)
+        return fromStoredDatabases(parsed)
       }
-      return []
+      return { databases: [], purgedCount: 0 }
     }
-    return []
+    return { databases: [], purgedCount: 0 }
   } catch (error) {
     console.error(red('Erreur chargement databases:'), error.message)
-    return []
+    return { databases: [], purgedCount: 0 }
   }
 }
 
@@ -1142,7 +1148,14 @@ async function main() {
     }
     
     // Charger les bases existantes
-    const databases = await loadDatabases()
+    const { databases, purgedCount } = await loadDatabases()
+
+    // Réécrire le Blob même si aucun sheet n'est à enrichir, sinon un produit
+    // retiré resterait dans marketplace-databases.json jusqu'à un autre enrichissement.
+    if (purgedCount > 0) {
+      await saveDatabases(databases)
+      console.log(yellow(`  🧹 ${purgedCount} base(s) retirée(s) du catalogue (Blob mis à jour)`))
+    }
     
     // Filtrer les sheets à traiter (nouveaux ou modifiés)
     const sheetsToEnrich = []
