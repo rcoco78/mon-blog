@@ -7,6 +7,7 @@ import { siteConfig } from '../../../lib/config'
 // Utiliser Blob Storage comme source principale avec fallback vers fichier local
 import { getCaseStudiesFromBlob, getCaseStudiesBySector } from '../../../lib/case-studies-blob'
 import { getCaseStudiesBySector as getCaseStudiesBySectorLocal } from '../../../lib/case-studies'
+import { withoutWithdrawnCaseStudies } from '../../../lib/withdrawn-content'
 import { slugToSector, sectorToSlug } from '../../../lib/case-studies-helpers'
 import { isCaseStudyIndexable } from '../../../lib/case-studies-quality'
 import CaseStudyViewCounter from '../../../components/CaseStudyViewCounter'
@@ -518,7 +519,7 @@ export async function getStaticProps({ params }) {
   } catch (error) {
     console.warn('⚠️ Erreur lors du chargement depuis Blob Storage, fallback vers fichier local:', error.message)
     // Fallback vers fichier local
-    sectorCaseStudies = getCaseStudiesBySectorLocal(sector)
+    sectorCaseStudies = withoutWithdrawnCaseStudies(getCaseStudiesBySectorLocal(sector))
   }
 
   sectorCaseStudies = (sectorCaseStudies || []).filter((cs) => isCaseStudyIndexable(cs))

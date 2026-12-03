@@ -39,6 +39,10 @@ export async function getServerSideProps({ params }) {
     return { redirect: { destination: '/cas-usage', permanent: true } }
   }
 
+  if (isWithdrawnCaseStudy(caseStudy)) {
+    return { notFound: true }
+  }
+
   const sectorSlug = sectorToSlug(caseStudy.sector)
   return {
     redirect: {

@@ -1,6 +1,7 @@
 // API route pour récupérer la liste des case studies (utilise index blob ~300 KB)
 import { getCaseStudiesFromBlob } from '../../lib/case-studies-blob'
 import { caseStudies } from '../../lib/case-studies'
+import { withoutWithdrawnCaseStudies } from '../../lib/withdrawn-content'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -18,7 +19,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const caseStudiesData = caseStudies.map((cs) => ({
+    const caseStudiesData = withoutWithdrawnCaseStudies(caseStudies).map((cs) => ({
     slug: cs.slug,
     sector: cs.sector,
     title: cs.title,

@@ -4,7 +4,7 @@
 
 import { putCaseStudiesSplit } from '../../../lib/case-studies-blob-write'
 import { caseStudies } from '../../../lib/case-studies'
-import { withoutWithdrawnCaseStudies } from '../../../lib/withdrawn-content'
+import { isWithdrawnCaseStudy, withoutWithdrawnCaseStudies } from '../../../lib/withdrawn-content'
 
 async function fetchAndSaveCaseStudies() {
   // Charger les données personnalisées
@@ -13,6 +13,9 @@ async function fetchAndSaveCaseStudies() {
   try {
     const personalizedModule = await import('../../../lib/case-studies-personalized')
     personalizedData = personalizedModule.personalizedCaseStudies || {}
+    personalizedData = Object.fromEntries(
+      Object.entries(personalizedData).filter(([slug]) => !isWithdrawnCaseStudy(slug))
+    )
     personalizedCount = Object.keys(personalizedData).length
     console.log(`[case-studies-sync] Données personnalisées chargées: ${personalizedCount} entrées`)
   } catch (error) {
