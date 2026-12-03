@@ -1,5 +1,6 @@
 import { getCaseStudiesFromBlob, getAllSectors as getAllSectorsFromBlob } from '../lib/case-studies-blob'
 import { caseStudies as localCaseStudies, getAllSectors as getAllSectorsLocal } from '../lib/case-studies'
+import { withoutWithdrawnCaseStudies } from '../lib/withdrawn-content'
 import { sectorToSlug } from '../lib/case-studies-helpers'
 import { isCaseStudyIndexable } from '../lib/case-studies-quality'
 import { list } from '@vercel/blob'
@@ -40,7 +41,7 @@ export const getServerSideProps = async ({ res }) => {
     caseStudies = await getCaseStudiesFromBlob()
   } catch (error) {
     console.warn('⚠️ Erreur lors du chargement des case studies depuis Blob pour le sitemap, fallback local:', error.message)
-    caseStudies = localCaseStudies || []
+    caseStudies = withoutWithdrawnCaseStudies(localCaseStudies || [])
   }
 
   // Vérification de sécurité

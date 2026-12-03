@@ -387,7 +387,8 @@ export async function getStaticProps() {
     console.warn('⚠️ Erreur lors du chargement depuis Blob Storage, fallback vers fichier local:', error.message)
     // Fallback vers fichier local
     const { caseStudies: caseStudiesImport } = await import('../../lib/case-studies')
-    caseStudies = caseStudiesImport || []
+    const { withoutWithdrawnCaseStudies } = await import('../../lib/withdrawn-content')
+    caseStudies = withoutWithdrawnCaseStudies(caseStudiesImport || [])
   }
   
   // Vérification de sécurité

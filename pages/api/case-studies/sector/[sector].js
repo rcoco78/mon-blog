@@ -1,6 +1,7 @@
 // API paginée pour les case studies par secteur (réduit la taille des pages statiques)
 import { getCaseStudiesBySector } from '../../../../lib/case-studies-blob'
 import { getCaseStudiesBySector as getCaseStudiesBySectorLocal } from '../../../../lib/case-studies'
+import { withoutWithdrawnCaseStudies } from '../../../../lib/withdrawn-content'
 import { slugToSector } from '../../../../lib/case-studies-helpers'
 import { isCaseStudyIndexable } from '../../../../lib/case-studies-quality'
 
@@ -42,7 +43,7 @@ export default async function handler(req, res) {
     try {
       sectorCaseStudies = await getCaseStudiesBySector(sector)
     } catch (error) {
-      sectorCaseStudies = getCaseStudiesBySectorLocal(sector)
+      sectorCaseStudies = withoutWithdrawnCaseStudies(getCaseStudiesBySectorLocal(sector))
     }
 
     sectorCaseStudies = (sectorCaseStudies || []).filter((cs) => isCaseStudyIndexable(cs))

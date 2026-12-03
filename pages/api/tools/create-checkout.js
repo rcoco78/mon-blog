@@ -87,8 +87,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Tool ID is required' })
   }
 
-  const { isWithdrawnMarketplace } = await import('../../../lib/withdrawn-content')
-  if (isWithdrawnMarketplace({ slug: toolId })) {
+  const { isWithdrawnMarketplace, isWithdrawnCaseStudy } = await import('../../../lib/withdrawn-content')
+  if (isWithdrawnMarketplace({ slug: toolId }) || isWithdrawnCaseStudy(toolId)) {
     return res.status(410).json({ error: 'Product withdrawn' })
   }
 

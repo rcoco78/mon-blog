@@ -2,6 +2,7 @@
 import { list } from '@vercel/blob'
 import { getCaseStudiesFromBlob } from '../../../lib/case-studies-blob'
 import { caseStudies as localCaseStudies } from '../../../lib/case-studies'
+import { withoutWithdrawnCaseStudies } from '../../../lib/withdrawn-content'
 
 const VIEWS_EVENTS_FILENAME = 'case-studies-views-events.json'
 
@@ -50,7 +51,7 @@ export default async function handler(req, res) {
     try {
       caseStudies = await getCaseStudiesFromBlob()
     } catch {
-      caseStudies = localCaseStudies || []
+      caseStudies = withoutWithdrawnCaseStudies(localCaseStudies || [])
     }
 
     // Ajouter les vues aux case studies et trier

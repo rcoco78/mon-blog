@@ -1635,6 +1635,10 @@ export async function getStaticProps({ params }) {
       },
     }
   }
+
+  if (isWithdrawnCaseStudy(caseStudy)) {
+    return { notFound: true }
+  }
   
   // Vérifier que le secteur correspond bien au case study
   if (caseStudy.sector !== sector) {

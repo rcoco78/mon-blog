@@ -1,6 +1,7 @@
 // API route pour récupérer un case study (fetch case-studies/[slug].json ~100 KB)
 import { getCaseStudyBySlug } from '../../../lib/case-studies-blob'
 import { getCaseStudyBySlug as getCaseStudyBySlugLocal } from '../../../lib/case-studies'
+import { isWithdrawnCaseStudy } from '../../../lib/withdrawn-content'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -13,14 +14,21 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Slug requis' })
   }
 
+  if (isWithdrawnCaseStudy(slug)) {
+    return res.status(404).json({ error: 'Case study non trouvé' })
+  }
+
   try {
     const caseStudy = await getCaseStudyBySlug(slug)
     if (caseStudy) {
+      if (isWithdrawnCaseStudy(caseStudy)) {
+        return res.status(404).json({ error: 'Case study non trouvé' })
+      }
       res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600')
       return res.status(200).json(caseStudy)
     }
     const caseStudyLocal = getCaseStudyBySlugLocal(slug)
-    if (!caseStudyLocal) {
+    if (!caseStudyLocal || isWithdrawnCaseStudy(caseStudyLocal)) {
       return res.status(404).json({ error: 'Case study non trouvé' })
     }
 
